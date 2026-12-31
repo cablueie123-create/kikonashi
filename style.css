@@ -1,0 +1,75 @@
+:root{color-scheme:light;--wine:#5b0f22;--pale:#f3dfe0;--ink:#1b1718;--soft:#6a6163;--tile:#efeeed}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.7 "M PLUS 1","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+p,h1,h2,figure{margin:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.pr{padding:7px 16px;background:var(--ink);color:#fff;font-size:13px;line-height:1.5}
+.pr b{margin-right:.8em;font-weight:600}
+
+/* 見出しの面：スマホは上、広い画面は左 */
+.side{display:contents}
+header{padding:20px 16px 14px;background:var(--wine);color:#fff}
+h1{margin-left:-.04em;font-weight:200;font-size:clamp(68px,22vw,150px);line-height:1;white-space:nowrap}
+.lead{margin-top:14px;font-size:17px}
+.lead span,.how span{display:inline-block}
+.how{font-size:14px;color:var(--pale)}
+nav{position:sticky;top:0;z-index:1;display:flex;overflow-x:auto;padding:0 7px;background:var(--wine);scrollbar-width:none}
+nav a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 9px;color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+nav a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+nav a:focus-visible{outline-color:#fff;outline-offset:-4px}
+
+section{padding-top:44px}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;padding:0 14px 9px}
+h2{font-weight:200;font-size:44px;line-height:1.15}
+.head p{color:var(--soft);font-size:14px}
+
+/* 写真は楽天の公式の大きさのまま。幅や高さを変えない（楽天アフィリエイトの決まり） */
+.row{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:5px 12px 12px;scroll-snap-type:x proximity;scroll-padding-left:12px}
+figure{flex:none;scroll-snap-align:start}
+.ph{min-width:254px;min-height:304px;background:var(--tile);line-height:0;text-align:center}
+.ph :focus-visible{outline:0}
+.ph:has(:focus-visible){outline:3px solid var(--ink);outline-offset:1px}
+.L .ph{min-width:337px;min-height:404px}
+figcaption{width:0;min-width:100%;height:92px;padding-top:9px;font-size:14px;line-height:1.5}
+figcaption span{display:block;overflow:hidden;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+figcaption a{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;text-decoration-color:#b5abad;text-underline-offset:4px}
+figcaption a:hover{text-decoration-color:currentColor}
+figcaption small{display:block;color:var(--soft);font-size:13px}
+footer{margin-top:56px;padding:28px 18px 40px;background:var(--tile);font-size:14px}
+footer p{max-width:44em}
+footer p+p{margin-top:8px}
+
+/* 1段に4枚が、欠けずに並ぶ幅から折り返しにする（337+254×3+すき間） */
+@media(min-width:1200px){
+  .row,.head{max-width:1177px;margin-inline:auto;padding-inline:18px}
+  .row{flex-wrap:wrap;align-items:flex-end;gap:8px 14px;overflow:visible}
+  .rail{display:none}
+}
+@media(min-width:1360px){
+  html{scroll-padding-top:0}
+  body{display:grid;grid-template-columns:minmax(0,460px) minmax(1177px,1fr)}
+  .pr{grid-column:1/-1}
+  .side{position:sticky;top:0;grid-row:2/span 2;display:flex;flex-direction:column;align-self:start;height:100vh;padding:26px 20px 50px;overflow:auto;scrollbar-width:thin;background:var(--wine)}
+  footer{grid-column:2}
+  header{padding:0}
+  nav{position:static;flex-direction:column;margin-top:auto;padding:14px 0 0;overflow:visible}
+  nav a{min-height:36px;padding:0}
+  h1{height:max-content;margin:0;writing-mode:vertical-rl;font-size:clamp(44px,min((100vh - 490px)/4,100vw - 1236px),210px)}
+  .lead{font-size:15px;line-height:1.6}
+  .how{margin-top:6px;font-size:13px;line-height:1.6}
+}
+@media(min-width:1360px) and (max-height:700px){
+  .side{padding-block:16px 40px}
+  nav a{min-height:30px}
+}
+/* 左の面が広いときは、文字を縦いっぱいに */
+@media(min-width:1640px){
+  .side{display:grid;grid-template:auto auto 1fr/max-content minmax(0,1fr);gap:0 28px;padding-left:36px}
+  header{display:contents}
+  h1{grid-row:1/-1;font-size:clamp(72px,min((100vh - 100px)/4,100vw - 1450px),240px)}
+  .lead{padding-top:8px;font-size:17px}
+  .how{font-size:14px}
+  nav{justify-content:flex-end;margin:0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
