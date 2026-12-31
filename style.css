@@ -55,7 +55,7 @@ footer p+p{margin-top:8px}
   header{padding:0}
   nav{position:static;flex-direction:column;margin-top:auto;padding:14px 0 0;overflow:visible}
   nav a{min-height:36px;padding:0}
-  h1{height:max-content;margin:0;writing-mode:vertical-rl;font-size:clamp(44px,min((100vh - 490px)/4,100vw - 1236px),210px)}
+  h1{height:max-content;margin:0;writing-mode:vertical-rl;font-size:clamp(44px,min((100vh - 505px)/4,100vw - 1236px),210px)}
   .lead{font-size:15px;line-height:1.6}
   .how{margin-top:6px;font-size:13px;line-height:1.6}
 }
