@@ -104,11 +104,13 @@ h2 .en span{display:inline-block;transition:transform 1s calc(var(--i)*.06s) var
 .js h2:not(.in) .en span{transform:translateY(102%) rotate(9deg)}
 h2 .ja{display:block;margin-top:16px;font:400 clamp(27px,7.200vw,46px)/1.450 var(--mincho);letter-spacing:.05em;word-break:keep-all}
 .head p{max-width:32em;font-size:15px}
+.side .acts{justify-content:flex-start;gap:14px;padding:16px 0 0}
 .acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 34px;padding:30px var(--pad) 0}
 
 /* STYLE */
 #style{background:var(--olive);color:var(--paper)}
 .slots{display:grid;grid-template-columns:1fr 1fr;gap:20px 10px;padding:0 var(--pad)}
+@media(max-width:899px){.slot:nth-child(5){grid-column:1/-1;display:grid;grid-template:auto 1fr/1fr 1fr;column-gap:14px}.slot:nth-child(5) .ph{grid-row:1/3}}
 .slot{min-width:0}
 .slot .ph{height:auto;background:#4b5040;display:block}
 .win{height:calc(var(--h)*1px + 4px);overflow:hidden}
@@ -148,6 +150,28 @@ background-image:repeating-linear-gradient(90deg,#ffffff24 0 1px,#0000 1px 3px),
 .fan>li{width:calc(var(--g)*.86px)}
 .fan .ph{background:#0001}
 .fan .like[aria-pressed=true] svg{stroke:currentColor}
+
+/* BEAUTY：鏡台の引き出し。DOMはボタンが先、見た目は中身が上 */
+#beauty{overflow:clip}
+#beauty h2 .en{font-size:clamp(68px,20vw,210px)}
+.lip{display:block;width:100%;height:172px;margin:-22px 0 6px;overflow:visible;pointer-events:none}
+.lip .s{fill:none;stroke:var(--terra);stroke-width:30;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:calc(var(--len)*(1 - var(--s,0)))}
+.lip .s+.s{stroke:#fff5;stroke-width:3;transform:translateY(-7px)}.lip .s+.s+.s{stroke:#0002;stroke-width:5;transform:translateY(9px)}
+.chest{max-width:1500px;margin:0 auto;padding:0 var(--pad)}
+.drawer{display:flex;flex-direction:column-reverse;margin-top:8px}
+.front{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;width:100%;height:118px;padding:20px 24px;background:var(--sand);box-shadow:inset 0 0 0 9px var(--sand),inset 0 0 0 10.500px #1a1a1a66,0 0 0 #0000;text-align:left;font:400 17px/1.2 var(--mincho);transition:box-shadow .6s}
+.front span:first-child{font:400 clamp(34px,9.500vw,64px)/1 var(--serif);letter-spacing:.01em}
+.front i{position:absolute;left:50%;bottom:22px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7a7a7a,var(--ink) 60%);box-shadow:0 5px 6px -2px #0007;transition:translate .3s var(--out),scale .3s var(--out)}
+.front:hover i{scale:1.150;translate:0 2px}
+.open>.front{box-shadow:inset 0 0 0 9px var(--sand),inset 0 0 0 10.500px #1a1a1a66,0 22px 26px -14px #0006}
+.tray{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .95s var(--out),visibility 0s .95s}
+.open>.tray{grid-template-rows:1fr;visibility:visible;transition-delay:0s}
+.tray>div{min-width:0;min-height:0;margin:0 10px;overflow:hidden;background:#4A2F27;color:var(--paper);box-shadow:inset 0 26px 22px -16px #000a,inset 12px 0 14px -10px #0008,inset -12px 0 14px -10px #0008}
+.drawer .row{gap:0;padding:22px 0 14px}
+.drawer .row>li{width:calc(var(--g)*.86px + 26px);padding:0 12px;border-left:3px solid #00000059}.drawer .row>li:first-child{border:0}
+.drawer .card::before,.drawer .hung>.hg{display:none}
+.drawer .ph{background:#0002}
+.drawer .like[aria-pressed=true] svg{fill:var(--sand);stroke:var(--sand)}
 
 /* 巻き尺 */
 .tape{height:58px;margin:44px 0 0;overflow:clip}
@@ -221,6 +245,7 @@ dialog[open]{animation:slide .55s var(--out)}
   nav a{flex:1;padding:18px 0;font-size:14px;letter-spacing:.14em;text-align:center}
   nav a::after{inset:auto 18% 10px}
   .closet-btn span{font-size:14px}
+  .spin{width:118px;height:118px;font-size:21px}.spin::after{bottom:25px}
   footer{padding-bottom:110px}
 }
 @media(min-width:900px){
@@ -232,9 +257,11 @@ dialog[open]{animation:slide .55s var(--out)}
   .word{grid-area:3/3;align-self:start;padding:70px var(--pad) 0 0;justify-self:end;text-align:right}
   .hero .script{margin-top:0}
   .tag{font-size:19px}.tag span{font-size:22px}
-  .slots{grid-template-columns:repeat(4,1fr);gap:18px;max-width:1500px;margin:auto}
+  .slots{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 10px;padding:0 10px}
+  .slot{width:calc(var(--h)*.86px)}
   .head{grid-template-columns:1fr auto;align-items:end;padding-bottom:40px}
-  .head p{max-width:21em;padding-bottom:.5em}
+  .side{max-width:24em;padding-bottom:.5em}
+  .front{height:150px;padding:28px 36px}
   .tabs{flex-wrap:wrap}
   .grid{gap:34px 16px;justify-content:center}
   .cloths{gap:22px}

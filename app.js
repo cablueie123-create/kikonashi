@@ -1,6 +1,6 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, W = innerWidth, root = document.documentElement;
-const GRID = W >= 900 ? 300 : 240, SLOT = W >= 1180 ? 400 : GRID, RACK = W >= 900 ? 400 : 300;
+const GRID = W >= 900 ? 300 : 240, SLOT = W >= 1860 ? 400 : W >= 1360 ? 300 : 240, RACK = W >= 900 ? 400 : 300;
 const by = Object.fromEntries(ITEMS.map(i => [i.sku, i]));
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
 const any = a => a[Math.random() * a.length | 0];
@@ -82,11 +82,11 @@ $('.next button').onclick = () => { held = Date.now(); send() };
 if (!still) setInterval(() => { if (!document.hidden && Date.now() - held > 6000 && scrollY < 600 && !deck.matches(':hover,:focus-within')) send() }, 3800);
 
 /* STYLE：回して決める */
-const POOL = [['上', i => i.cat === 'coat' || i.cat === 'tops'], ['下', i => i.cat === 'bottom' || i.cat === 'dress'], ['靴', i => i.cat === 'shoes'], ['小物', i => ['bag', 'hat', 'muf'].includes(i.cat)]];
+const POOL = [['上', i => i.cat === 'coat' || i.cat === 'tops'], ['下', i => i.cat === 'bottom' || i.cat === 'dress'], ['靴', i => i.cat === 'shoes'], ['小物', i => ['bag', 'hat', 'muf'].includes(i.cat)], ['仕上げ', i => i.cat === 'skin' || i.cat === 'make']];
 const calm = ['cha', 'shiro', 'kuro'];
 // 色が合う組み合わせだけ出す：目立つ色は1色まで。ニットのときはワンピースを出さない。
 const fits = o => new Set(o.map(i => i.color).filter(c => !calm.includes(c))).size <= 1 && !(o[0].cat === 'tops' && o[1].cat === 'dress');
-let now = ['tb5249', 'ka6385', 'sp1835', 'sw2359'].map(k => by[k]);
+let now = ['tb5249', 'ka6385', 'sp1835', 'sw2359', 'ss5018'].map(k => by[k]);
 const slots = POOL.map(([name], n) => { const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('--h', SLOT);
   d.innerHTML = `<div class="ph" role="group"><div class="win"><div class="reel"></div></div></div><div class="bar"><span>${name}</span><button class="lock" type="button" aria-pressed="false" aria-label="${name}を止める">止める</button></div><p></p>`;
   $('.lock', d).onclick = e => { const on = d.classList.toggle('fix'); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '止めた' : '止める' };
@@ -130,6 +130,17 @@ function dye(id, from) {
 $('.cloths').onclick = e => { const b = e.target.closest('button'); if (!b) return; dye(b.dataset.c, b); if (fan.getBoundingClientRect().bottom > innerHeight) $('.cloths').scrollIntoView() };
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); if (!trend.last) dye('aka', $('.cloths [data-c=aka]')) } }, { threshold: .6 }).observe($('.cloths'));
 
+/* BEAUTY：引き出しと、口紅の線 */
+const drawers = $$('.drawer'), lip = $('.lip'), line = $('.s', lip), stick = $('g', lip);
+let touched = false;
+function pull(d, on) {
+  d.classList.toggle('open', on); $('.front', d).setAttribute('aria-expanded', on);
+  if (on && !still) [...$('.row', d).children].slice(0, 9).forEach((li, n) => li.animate([{ translate: '0 -90px', rotate: (n % 2 ? 5 : -5) + 'deg' }, { translate: '0 14px', rotate: (n % 2 ? -2 : 2) + 'deg', offset: .6 }, { translate: '0 0', rotate: '0deg' }], { duration: 820, delay: n * 45, easing: 'ease-out', fill: 'backwards' }));
+}
+drawers.forEach(d => { $('.row', d).append(...ITEMS.filter(i => i.cat === d.dataset.cat).map(i => { const li = piece(i, GRID); li.classList.add('in'); return li })); $('.front', d).onclick = () => { touched = true; pull(d, !d.classList.contains('open')) } });
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => touched || pull(drawers[0], true), 350) } }, { threshold: .5 }).observe($('.chest'));
+function ink() { const w = lip.clientWidth, at = (x, y) => `${(w * x).toFixed(1)} ${y}`; $$('.s', lip).forEach(p => p.setAttribute('d', `M${at(.05, 120)}C${at(.16, 70)} ${at(.2, 168)} ${at(.34, 128)}S${at(.5, 76)} ${at(.6, 124)}S${at(.74, 150)} ${at(.84, 116)}`)); lip.style.setProperty('--len', line.getTotalLength()) }
+
 /* ITEM：絞りこみと、もっと見る */
 const cards = $$('.grid .card'), STEP = 20; let cat = '', upto = STEP;
 function filter(first = 0) {
@@ -146,7 +157,7 @@ const rack = $('.rack .row'); rack.parentElement.style.setProperty('--h', RACK);
 rack.append(...['sz2967', 'sp0161', 'sm1312', 'su6395', 'tg9554', 'ta8750', 'rp9043', 'tf2232', 'qv4381', 'sp7002', 'qa5607', 'tb5249', 'sx9440', 'sw0242', 'sn8621', 'qr5189'].map(k => { const li = piece(by[k], RACK); li.classList.add('in'); return li }));
 
 /* 横に動く列：マウスでもつかんで動かせる */
-for (const el of [rack, fan]) { let x0 = null, s0, moved;
+for (const el of [rack, fan, ...$$('.drawer .row')]) { let x0 = null, s0, moved;
   el.classList.add('grab');
   el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; x0 = e.clientX; s0 = el.scrollLeft; moved = false });
   addEventListener('pointermove', e => { if (x0 === null) return; const d = e.clientX - x0; if (Math.abs(d) > 5) { moved = true; el.classList.add('grabbing') } if (moved) el.scrollLeft = s0 - d });
@@ -159,7 +170,8 @@ for (const el of [rack, fan]) { let x0 = null, s0, moved;
 const thread = $('.thread'), zip = $('.zip'), tape = $('.tape'), belts = $$('.belt>div').map(d => d.getAnimations()[0]);
 const sway = [thread, ...$$('.hung', rack)].map((el, n) => ({ el, a: 0, v: 0, k: .016 + (n * 7 % 5) * .0022 }));
 let ly = scrollY, lx = 0, vy = 0, on = false;
-function place() { const max = root.scrollHeight - innerHeight; zip.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max) : 0); const t = tape.getBoundingClientRect(); tape.style.setProperty('--t', Math.max(0, Math.min(1, (innerHeight - t.top) / (innerHeight * .75)))) }
+function place() { const max = root.scrollHeight - innerHeight; zip.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max) : 0); const t = tape.getBoundingClientRect(); tape.style.setProperty('--t', Math.max(0, Math.min(1, (innerHeight - t.top) / (innerHeight * .75))));
+  const s = still ? 1 : Math.max(0, Math.min(1, (innerHeight * .95 - lip.getBoundingClientRect().bottom) / (innerHeight * .5))), p = line.getPointAtLength(line.getTotalLength() * s); lip.style.setProperty('--s', s); stick.setAttribute('transform', `translate(${p.x} ${p.y})`) }
 function tick() {
   const y = scrollY, x = rack.scrollLeft, dy = y - ly, dx = x - lx; ly = y; lx = x; vy += (dy - vy) * .2;
   if (dy) place();
@@ -170,7 +182,7 @@ function tick() {
   on = busy; if (on) requestAnimationFrame(tick);
 }
 const wake = () => { if (!on && !still) { on = true; requestAnimationFrame(tick) } };
-place(); addEventListener('scroll', still ? place : wake, { passive: true }); rack.addEventListener('scroll', wake, { passive: true }); addEventListener('resize', place);
+ink(); place(); addEventListener('scroll', still ? place : wake, { passive: true }); rack.addEventListener('scroll', wake, { passive: true }); addEventListener('resize', () => { ink(); place() });
 if (!still) { const push = (s, v) => { s.v += v; wake() };
   setTimeout(push, 1500, sway[0], 1.1);
   $('.hero').addEventListener('pointermove', e => { if (Math.abs(sway[0].v) < .3) push(sway[0], Math.max(-.25, Math.min(.25, e.movementX * .02))) });
