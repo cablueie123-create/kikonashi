@@ -30,6 +30,7 @@ const COLORS = [
   ['kuro', '黒・グレー', 'Black', '#1A1A1A', '#FFF'],
   ['gara', '柄', 'Pattern', '#B86B53', '#FFF'],
 ];
+const SITE = 'https://cablueie123-create.github.io/kikonashi/';
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // 楽天の決まり：公式の「商品リンク」のHTMLを、1文字も変えずに載せる。別のものが混ざったら止める。
@@ -76,10 +77,20 @@ writeFileSync('index.html', `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
 <title>KIKONASHI 着こなし｜大人のための着こなしメディア</title>
 <meta name="description" content="レディースの服・バッグ・靴・アクセサリー・帽子・時計と、スキンケア・メイクの品を、写真からえらぶサイト。">
 <meta name="theme-color" content="#1A1A1A">
+<link rel="canonical" href="${SITE}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KIKONASHI 着こなし">
+<meta property="og:title" content="KIKONASHI 着こなし｜大人のための着こなしメディア">
+<meta property="og:description" content="レディースの服と小物、化粧品を、写真からえらぶサイトです。">
+<meta property="og:url" content="${SITE}">
+<meta property="og:image" content="${SITE}og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -171,4 +182,9 @@ ${head('snap', 'SNAP', 'ラックから、<wbr>えらぶ。', '横に動かす�
 </html>
 `);
 writeFileSync('icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#F5F2EB"/><g transform="translate(13 12) scale(.74)" color="#1A1A1A" stroke-width="4">${HANGER}</g><path d="M34 44h17v3.500h-5V64l17-16.500h-5V44h15v3.500h-4L55.500 61 72 84.500h5V88H59v-3.500h4L50.500 66 46 70.300v14.200h5V88H34v-3.500h5v-37h-5z" fill="#1A1A1A"/></svg>`);
+writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>${SITE}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>
+</urlset>
+`);
 console.log(`index.html: ${items.length}点`);

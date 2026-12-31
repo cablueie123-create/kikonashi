@@ -115,6 +115,7 @@ h2 .ja{display:block;margin-top:16px;font:400 clamp(27px,7.200vw,46px)/1.450 var
 .slot .ph{height:auto;background:#4b5040;display:block}
 .win{height:calc(var(--h)*1px + 4px);overflow:hidden}
 .cell{display:grid;place-content:center;justify-items:center;height:calc(var(--h)*1px + 4px)}
+.cell img{max-height:calc(var(--h)*1px);width:auto}
 .slot .bar{display:flex;align-items:center;justify-content:space-between;min-height:48px;font:400 17px var(--mincho)}
 .lock{min-height:36px;padding:0 14px;border:1.500px dashed currentColor;border-radius:18px;font:400 14px/1 var(--sans)}
 .lock[aria-pressed=true]{background:var(--paper);color:var(--ink);border-style:solid}

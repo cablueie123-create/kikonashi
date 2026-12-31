@@ -87,7 +87,9 @@ const calm = ['cha', 'shiro', 'kuro'];
 // 色が合う組み合わせだけ出す：目立つ色は1色まで。ニットのときはワンピースを出さない。
 const fits = o => new Set(o.map(i => i.color).filter(c => !calm.includes(c))).size <= 1 && !(o[0].cat === 'tops' && o[1].cat === 'dress');
 let now = ['tb5249', 'ka6385', 'sp1835', 'sw2359', 'ss5018'].map(k => by[k]);
-const slots = POOL.map(([name], n) => { const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('--h', SLOT);
+// PCでは5枚が1列に入る大きさまで写真を小さくする（幅 = 高さ×0.86、すき間10px×4、左右10px×2）
+const SH = W >= 900 ? Math.min(SLOT, Math.floor(($('.slots').clientWidth - 60) / 5 / .86)) : SLOT;
+const slots = POOL.map(([name], n) => { const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('--h', SH);
   d.innerHTML = `<div class="ph" role="group"><div class="win"><div class="reel"></div></div></div><div class="bar"><span>${name}</span><button class="lock" type="button" aria-pressed="false" aria-label="${name}を止める">止める</button></div><p></p>`;
   $('.lock', d).onclick = e => { const on = d.classList.toggle('fix'); e.target.setAttribute('aria-pressed', on); e.target.textContent = on ? '止めた' : '止める' };
   $('.slots').append(d); return d });
@@ -102,7 +104,7 @@ function spin() {
   Promise.all(slots.map((d, n) => { if (!free[n]) return; const reel = $('.reel', d);
     if (still) { reel.innerHTML = cell(now[n]); return show(n) }
     reel.innerHTML = [old[n], any(pools[n]), any(pools[n]), any(pools[n]), now[n]].map(cell).join(''); reel.inert = true;
-    const h = (SLOT + 4) * 4;
+    const h = (SH + 4) * 4;
     return reel.animate([{ translate: '0 0' }, { translate: `0 ${-h - 26}px`, offset: .86, easing: 'ease-in-out' }, { translate: `0 ${-h}px` }], { duration: 1100 + n * 380, easing: 'cubic-bezier(.3,.1,.2,1)' }).finished.then(() => { reel.innerHTML = ''; reel.innerHTML = cell(now[n]); reel.inert = false; show(n) });
   })).finally(() => { b.disabled = false });
 }
