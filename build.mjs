@@ -31,14 +31,28 @@ const COLORS = [
   ['gara', '柄', 'Pattern', '#B86B53', '#FFF'],
 ];
 const SITE = 'https://cablueie123-create.github.io/kikonashi/';
+// 組み合わせの決まりで使う、こまかい色：記号: [日本語, 仲間, 布の色]。仲間は base＝合わせやすい色、gara＝柄
+const TONES = {
+  kuro: ['黒', 'base', '#1A1A1A'], gray: ['グレー', 'base', '#8A8C8F'], silver: ['シルバー', 'base', '#CDD0D3'], shiro: ['白', 'base', '#FFFFFF'], ivory: ['アイボリー', 'base', '#F1EBDD'],
+  greige: ['グレージュ', 'base', '#B9B2A0'], beige: ['ベージュ', 'base', '#D8C3A5'], camel: ['キャメル', 'base', '#B5803F'], cha: ['茶', 'base', '#7B4B35'], koge: ['こげ茶', 'base', '#3B2A25'], navy: ['紺', 'base', '#1F2B47'], denim: ['デニム', 'base', '#6F93AE'],
+  aka: ['赤', 'red', '#C8202B'], renga: ['れんが色', 'red', '#8A3F33'], wine: ['ワインレッド', 'red', '#6B1F33'], pink: ['ピンク', 'red', '#E9A9AE'], rose: ['くすみピンク', 'red', '#B98A80'],
+  orange: ['オレンジ', 'orange', '#F0642A'], ki: ['黄', 'yellow', '#DDB64A'], mustard: ['マスタード', 'yellow', '#C7AE2E'],
+  midori: ['緑', 'green', '#1F7A45'], mint: ['ミント', 'green', '#BFDCCB'], khaki: ['カーキ', 'base', '#4A4F35'],
+  ao: ['青', 'blue', '#3A4F96'], mizu: ['水色', 'blue', '#A9C6E6'], gara: ['柄', 'gara', 'repeating-linear-gradient(45deg,#B86B53 0 4px,#F5F2EB 4px 7px,#5E6351 7px 11px)'],
+};
+const SEASONS = { haru: '春', natsu: '夏', aki: '秋', fuyu: '冬' };
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 // 楽天の決まり：公式の「商品リンク」のHTMLを、1文字も変えずに載せる。別のものが混ざったら止める。
 assert(items.length, 'items.json が空です');
-for (const { sku, cat, color, brand, name, img, txt } of items) {
+for (const { sku, cat, color, brand, name, img, txt, tone, form, season } of items) {
   assert(CATS.some(c => c[0] === cat), `種類がちがう: ${sku}`);
   assert(COLORS.some(c => c[0] === color), `色がちがう: ${sku}`);
   assert(brand && name, `店名か商品名がない: ${sku}`);
+  assert(TONES[tone || color], `こまかい色がちがう: ${sku}`);
+  assert(tone || ['skin', 'make', 'acc', 'watch'].includes(cat), `こまかい色（tone）がない: ${sku}`);
+  assert(['coat', 'tops', 'bottom', 'dress'].includes(cat) ? ['fuwa', 'hoso'].includes(form) : !form, `形（form）がちがう: ${sku}`);
+  assert(!season || SEASONS[season], `季節がちがう: ${sku}`);
   for (const h of [img[240], img[300], img[400], txt]) {
     assert(/^<a href="https:\/\/hb\.afl\.rakuten\.co\.jp\/[^"]+"[^>]*>/.test(h), `公式リンクでない: ${sku}`);
     assert(!/<script|\son\w+=/i.test(h) && h.match(/<a\s/g).length === 1 && h.endsWith('</a>'), `余計なものがある: ${sku}`);
@@ -52,7 +66,7 @@ const byCat = CATS.map(c => items.filter(i => i.cat === c[0]));
 const mixed = Array.from({ length: Math.max(...byCat.map(l => l.length)) }, (_, n) => byCat.map(l => l[n]).filter(Boolean)).flat();
 assert.equal(mixed.length, items.length);
 
-const data = `const ITEMS=${JSON.stringify(mixed.map(({ sku, cat, color, brand, name, img, txt }) => ({ sku, cat, color, brand, name, img, txt })))};\nconst COLORS=${JSON.stringify(COLORS)};\n`.replace(/<\/script/gi, '<\\/script');
+const data = `const ITEMS=${JSON.stringify(mixed.map(({ sku, cat, color, tone, form, season, brand, name, img, txt }) => ({ sku, cat, color, tone, form, season, brand, name, img, txt })))};\nconst COLORS=${JSON.stringify(COLORS)};\nconst TONES=${JSON.stringify(Object.fromEntries(Object.entries(TONES).map(([k, [ja, fam, bg]]) => [k, { ja, fam, bg }])))};\nconst SEASONS=${JSON.stringify(SEASONS)};\n`.replace(/<\/script/gi, '<\\/script');
 writeFileSync('data.js', data);
 const v = f => createHash('sha256').update(f === 'data.js' ? data : readFileSync(f)).digest('hex').slice(0, 8);
 
@@ -125,7 +139,8 @@ writeFileSync('index.html', `<!doctype html>
 <div class="belt" aria-hidden="true"><div>${belt}${belt}</div><div>${belt}${belt}</div></div>
 
 <section id="style" aria-labelledby="h-style">
-${head('style', 'STYLE', '回して決める、<wbr>きょうの一式。', '「まわす」を押すと、服から仕上げの化粧品まで、5つの写真が入れかわります。気に入った写真は「止める」で残せます。', '<div class="acts"><button class="spin" type="button">まわす</button><button class="keep" type="button">この一式をクローゼットへ</button></div>')}
+${head('style', 'STYLE', '回して決める、<wbr>きょうの一式。', '「おすすめ」は、クローゼットに入れた品と、押して見た写真の色や種類から選びます。「ランダム」は、ぐうぜんの出会い。気に入った写真は「止める」で残せます。', '<div class="acts"><button class="spin" type="button">おすすめ</button><button class="spin ran" type="button">ランダム</button><button class="keep" type="button">この一式をクローゼットへ</button></div>')}
+<div class="why"><div class="fuda"><p class="sw" aria-hidden="true"></p><div aria-live="polite"><p class="pair"></p><p class="rule"></p></div><p class="from"></p></div></div>
 <div class="slots"></div>
 </section>
 
@@ -171,12 +186,13 @@ ${head('snap', 'SNAP', 'ラックから、<wbr>えらぶ。', '横に動かす�
 <div class="pole" aria-hidden="true"></div>
 <ul></ul>
 <p class="empty">まだ何も入っていません。気になる品のハートを押してください。</p>
-<p class="memo">この端末の中にだけ残ります。</p>
+<p class="memo">ここに入れた品と、押して見た写真の記録は、この端末の中にだけ残ります。</p>
 </dialog>
 <template id="hg">${hanger()}</template>
 <template id="heart">${HEART}</template>
 <div class="cur" aria-hidden="true">VIEW</div>
 <script src="data.js?${v('data.js')}"></script>
+<script src="mix.js?${v('mix.js')}"></script>
 <script src="app.js?${v('app.js')}"></script>
 </body>
 </html>

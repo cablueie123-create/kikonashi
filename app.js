@@ -3,7 +3,6 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches, W = innerWi
 const GRID = W >= 900 ? 300 : 240, SLOT = W >= 1860 ? 400 : W >= 1360 ? 300 : 240, RACK = W >= 900 ? 400 : 300;
 const by = Object.fromEntries(ITEMS.map(i => [i.sku, i]));
 const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`);
-const any = a => a[Math.random() * a.length | 0];
 const HG = $('#hg').innerHTML, HEART = $('#heart').innerHTML;
 
 try { sessionStorage.seen = 1 } catch {}
@@ -44,6 +43,14 @@ document.addEventListener('click', e => {
   else { closet.add(k); fly(b) }
   sync();
 });
+// 押して見た写真（この端末の中だけ。新しい30点まで）
+let viewed = [];
+try { viewed = JSON.parse(localStorage.kikonashiSeen || '[]').filter(k => by[k]) } catch {}
+document.addEventListener('click', e => {
+  const li = e.target.closest('a')?.closest('[data-sku]'); if (!li) return;
+  viewed = [li.dataset.sku, ...viewed.filter(k => k !== li.dataset.sku)].slice(0, 30);
+  try { localStorage.kikonashiSeen = JSON.stringify(viewed) } catch {}
+});
 cbtn.onclick = () => { $('ul', box).replaceChildren(...[...closet].reverse().map(k => piece(by[k], 240))); sync(); box.showModal(); if (!still) $$('.hung', box).forEach((h, n) => h.animate([{ rotate: '18deg' }, { rotate: '-9deg' }, { rotate: '5deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 1300, delay: n * 60, easing: 'ease-out' })) };
 $('.close').onclick = () => box.close();
 box.onclick = e => { if (e.target === box && e.clientX < box.getBoundingClientRect().left) box.close() };
@@ -57,7 +64,7 @@ function noSlip(el) { let x = 0;
 /* 最初の画面：写真の束 */
 const deck = $('.deck');
 let order = ['tg9548', 'sp0161', 'tg1414', 'sg8955', 'su6395', 'qa5607', 'sj4598'].map(k => {
-  const c = document.createElement('article'), i = by[k]; c.className = 'print';
+  const c = document.createElement('article'), i = by[k]; c.className = 'print'; c.dataset.sku = k;
   c.innerHTML = `<div class="ph" role="group" aria-label="${esc(i.name)}の写真">${i.img[W >= 372 ? 400 : 300]}</div><p><b>${esc(i.brand)}</b>${i.txt}</p>`;
   deck.append(c); return c });
 let flying = false, held = 0;
@@ -81,12 +88,8 @@ function send(x = 0, dir = 1) {
 $('.next button').onclick = () => { held = Date.now(); send() };
 if (!still) setInterval(() => { if (!document.hidden && Date.now() - held > 6000 && scrollY < 600 && !deck.matches(':hover,:focus-within')) send() }, 3800);
 
-/* STYLE：回して決める */
-const POOL = [['上', i => i.cat === 'coat' || i.cat === 'tops'], ['下', i => i.cat === 'bottom' || i.cat === 'dress'], ['靴', i => i.cat === 'shoes'], ['小物', i => ['bag', 'hat', 'muf'].includes(i.cat)], ['仕上げ', i => i.cat === 'skin' || i.cat === 'make']];
-const calm = ['cha', 'shiro', 'kuro'];
-// 色が合う組み合わせだけ出す：目立つ色は1色まで。ニットのときはワンピースを出さない。
-const fits = o => new Set(o.map(i => i.color).filter(c => !calm.includes(c))).size <= 1 && !(o[0].cat === 'tops' && o[1].cat === 'dress');
-let now = ['tb5249', 'ka6385', 'sp1835', 'sw2359', 'ss5018'].map(k => by[k]);
+/* STYLE：回して決める（選び方の決まりは mix.js） */
+let now = ['tb5249', 'tg9554', 'sp1835', 'sw2359', 'ss5018'].map(k => by[k]);
 // PCでは5枚が1列に入る大きさまで写真を小さくする（幅 = 高さ×0.86、すき間10px×4、左右10px×2）
 const SH = W >= 900 ? Math.min(SLOT, Math.floor(($('.slots').clientWidth - 60) / 5 / .86)) : SLOT;
 const slots = POOL.map(([name], n) => { const d = document.createElement('div'); d.className = 'slot'; d.style.setProperty('--h', SH);
@@ -95,23 +98,33 @@ const slots = POOL.map(([name], n) => { const d = document.createElement('div');
   $('.slots').append(d); return d });
 const cell = i => `<div class="cell">${i.img[SLOT]}</div>`;
 function show(n) { const i = now[n], d = slots[n]; d.dataset.sku = i.sku; $('.ph', d).setAttribute('aria-label', i.name + 'の写真'); $('p', d).innerHTML = `<b>${esc(i.brand)}</b>${i.txt}` }
-function spin() {
+const fuda = $('.fuda');
+function tell(random) { // 下げ札に、この組み合わせの理由を書く
+  const w = why(now), n = closet.size, m = viewed.filter(k => !closet.has(k)).length;
+  $('.sw', fuda).innerHTML = now.slice(0, 4).map(i => `<i style="background:${toneOf(i).bg}"></i>`).join('');
+  $('.pair', fuda).textContent = w.title; $('.rule', fuda).innerHTML = (random ? ['ぐうぜんの出会い'] : w.lines).map(l => `<span>${l}。</span>`).join('');
+  $('.from', fuda).textContent = random ? 'ランダム' : n + m ? 'おすすめ：' + [n && `クローゼットの${n}点`, m && `見た写真${m}点`].filter(Boolean).join('と') + 'から' : 'おすすめ：写真やハートを押すと、好みをおぼえます';
+}
+function spin(random) {
   const free = slots.map(d => !d.classList.contains('fix')); if (!free.includes(true)) return;
-  const pools = POOL.map(p => ITEMS.filter(p[1])), old = now; let o;
-  for (let t = 0; t < 400; t++) { o = old.map((i, n) => free[n] ? any(pools[n]) : i); if (fits(o) && o.every((i, n) => !free[n] || i !== old[n])) break }
-  now = o;
-  const b = $('.spin'); b.disabled = true; b.style.setProperty('--turn', (b.turn = (b.turn || 0) + 540));
+  const pools = POOL.map(p => ITEMS.filter(p[1])), old = now, likes = new Map(viewed.map(k => [k, 1])); closet.forEach(k => likes.set(k, 3));
+  now = pick(random, old, free, likes);
+  const bs = $$('.spin'), b = bs[+random]; bs.forEach(x => { x.disabled = true }); fuda.classList.add('turn');
+  if (!still) fuda.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(1440deg)' }], { duration: 1100 + free.lastIndexOf(true) * 380, easing: 'cubic-bezier(.3,.1,.3,1)' });
+  b.style.setProperty('--turn', (b.turn = (b.turn || 0) + 540));
   Promise.all(slots.map((d, n) => { if (!free[n]) return; const reel = $('.reel', d);
     if (still) { reel.innerHTML = cell(now[n]); return show(n) }
     reel.innerHTML = [old[n], any(pools[n]), any(pools[n]), any(pools[n]), now[n]].map(cell).join(''); reel.inert = true;
     const h = (SH + 4) * 4;
     return reel.animate([{ translate: '0 0' }, { translate: `0 ${-h - 26}px`, offset: .86, easing: 'ease-in-out' }, { translate: `0 ${-h}px` }], { duration: 1100 + n * 380, easing: 'cubic-bezier(.3,.1,.2,1)' }).finished.then(() => { reel.innerHTML = ''; reel.innerHTML = cell(now[n]); reel.inert = false; show(n) });
-  })).finally(() => { b.disabled = false });
+  })).finally(() => { bs.forEach(x => { x.disabled = false }); tell(random); fuda.classList.remove('turn');
+    if (!still) fuda.animate([{ rotate: '0deg' }, { rotate: '6deg' }, { rotate: '-4deg' }, { rotate: '2deg' }, { rotate: '0deg' }], { duration: 1500, easing: 'ease-in-out' }) });
 }
-$('.spin').onclick = spin;
+tell(false);
+$$('.spin').forEach((b, n) => { b.onclick = () => spin(!!n) });
 $('.keep').onclick = () => { slots.forEach((d, n) => { if (!closet.has(now[n].sku)) { closet.add(now[n].sku); setTimeout(fly, n * 120, $('.win', d)) } }); sync() };
 new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); slots.forEach((d, n) => { $('.reel', d).innerHTML = cell(now[n]); show(n) }) } }, { rootMargin: '600px' }).observe($('.slots'));
-if (!still) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(spin, 500) } }, { threshold: .5 }).observe($('.slots'));
+if (!still) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(spin, 500, false) } }, { threshold: .5 }).observe($('.slots'));
 
 /* TREND：布を押すと、その色が広がる */
 const trend = $('#trend'), fan = $('.fan'), flood = $('.flood');
