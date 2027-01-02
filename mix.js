@@ -3,6 +3,8 @@ const POOL = [['上', i => i.cat === 'coat' || i.cat === 'tops'], ['下', i => i
 const PLACE = { coat: '上着', tops: 'トップス', bottom: 'ボトムス', dress: 'ワンピース', shoes: '靴', bag: 'バッグ', hat: '帽子', muf: '小物' };
 const OPP = { red: 'green', green: 'red', orange: 'blue', blue: 'orange' };
 const any = a => a[Math.random() * a.length | 0];
+// ラックの進み方（時間0〜1 → 道のり0〜1）：すっと動きだし、あとは長くゆるめて止まる
+const roll = u => { const t = 1 - (1 - Math.min(1, u)) ** 1.7; return t * t * (3 - 2 * t) };
 const toneOf = i => TONES[i.tone || i.color];
 const accents = o => o.slice(0, 4).filter(i => toneOf(i).fam !== 'base');
 

@@ -1,7 +1,7 @@
 // 組み合わせの決まりを、くじ引きをくり返して確かめる： node mix.test.mjs
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-const { ITEMS, pick, why, bad, fits, toneOf, colorRule } = new Function(readFileSync('data.js', 'utf8') + readFileSync('mix.js', 'utf8') + ';return{ITEMS,pick,why,bad,fits,toneOf,colorRule}')();
+const { ITEMS, pick, why, bad, fits, toneOf, colorRule, roll } = new Function(readFileSync('data.js', 'utf8') + readFileSync('mix.js', 'utf8') + ';return{ITEMS,pick,why,bad,fits,toneOf,colorRule,roll}')();
 const by = Object.fromEntries(ITEMS.map(i => [i.sku, i])), all = Array(5).fill(true), none = new Map(), N = 1500;
 const start = ['tb5249', 'tg9554', 'sp1835', 'sw2359', 'ss5018'].map(k => by[k]);
 assert.equal(bad(start), 0, 'はじめの一式が決まりに合わない');
@@ -21,6 +21,8 @@ const likes = new Map([['sm1312', 3], ['tg9554', 3], ['mk3285', 1]]), mine = run
 const rate = (l, f) => l.filter(f).length / N, own = o => o.some(i => likes.has(i.sku)), cha = o => o.filter(i => i.tone === 'cha').length > 0;
 assert(mine.every(o => bad(o) === 0)); assert(rate(mine, own) > rate(plain, own) * 1.5, '好みが効いていない');
 assert(new Set(mine.map(o => o.map(i => i.sku).join())).size > N * .3, '同じ組ばかり出る');
+// ラック：0から1まで戻らずに進み、最後は速さ0で止まる
+const way = Array.from({ length: 201 }, (_, n) => roll(n / 200)); assert(way[0] === 0 && way[200] === 1 && roll(1.2) === 1 && way.every((y, n) => !n || y >= way[n - 1]) && way[200] - way[199] < 1e-3);
 // 止めた2枚が決まりに合わないときも、止まらずに選ぶ
 const fix = [by.sg8955, by.sj4598, ...start.slice(2)]; assert.equal(run(false, none, [false, false, true, true, true], fix).length, N);
 console.log('OK', { 理由の種類: [...kinds], 好みの品が出る割合: [rate(plain, own), rate(mine, own)], 茶が入る割合: [rate(plain, cha), rate(mine, cha)], 組の数: new Set(plain.map(o => o.map(i => i.sku).join())).size });

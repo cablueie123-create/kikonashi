@@ -105,12 +105,50 @@ function tell(random) { // 下げ札に、この組み合わせの理由を書�
   $('.pair', fuda).textContent = w.title; $('.rule', fuda).innerHTML = (random ? ['ぐうぜんの出会い'] : w.lines).map(l => `<span>${l}。</span>`).join('');
   $('.from', fuda).textContent = random ? 'ランダム' : n + m ? 'おすすめ：' + [n && `クローゼットの${n}点`, m && `見た写真${m}点`].filter(Boolean).join('と') + 'から' : 'おすすめ：写真やハートを押すと、好みをおぼえます';
 }
+// 回るクローゼット：closet.webp は Blender で書き出した服の絵（1段に1着、左から右へ11の向き）。棒にならべて流すだけ。動きを減らす設定の人には出さない
+const closetRail = !still && (() => {
+  const P = 140, V = 11, HOOK = 19, ROWS = [[0, 240, 421], [421, 244, 312], [733, 182, 420], [1153, 146, 428], [1581, 244, 306], [1887, 214, 364]]; // 服の間、向きの数、棒の高さ、各段の[上, 幅, 高さ]（絵のpx）
+  const c = document.createElement('canvas'), g = c.getContext('2d'), img = new Image(), box = $('.why'), lean = ROWS.map(() => 0), push = ROWS.map(() => 0), Y = 9;
+  let pos = 0, goal = 0, raf, w, h, gap, half, dpr;
+  c.className = 'rail'; c.setAttribute('aria-hidden', 'true'); box.prepend(c); box.classList.add('hung');
+  img.onload = size; img.onerror = () => { c.remove(); box.classList.remove('hung') };
+  function size() { // 枠と枠の間を割り切る間かくで服をかけ、枠の真ん中に必ず1着くるようにする
+    const s = slots[1].offsetLeft - slots[0].offsetLeft, n = Math.max(3, Math.round(s / 90)); dpr = Math.min(2, devicePixelRatio);
+    w = box.clientWidth; gap = s / n; half = W < 900 && n % 2 ? .5 : 0; h = Math.ceil(Y + gap * 3);
+    c.style.height = h + 'px'; c.width = w * dpr; c.height = h * dpr; draw();
+  }
+  function bar(y, r) { const f = g.createLinearGradient(0, y - r, 0, y + r); [[0, '#8d7558'], [.3, '#f0e2cb'], [.55, '#b99c78'], [1, '#5d4a38']].forEach(a => f.addColorStop(...a)); g.fillStyle = f; g.fillRect(0, y - r, w, r * 2) }
+  function run(k, y, p, flip) {
+    const d = gap * k, s = d / P, m = Math.ceil(w / 2 / d) + 1, o = p - Math.floor(p), t0 = -Math.floor(p) + 600;
+    for (let i = -m - 1; i <= m; i++) { const x = (i + o) * d, t = (i + t0) % 6, [sy, sw, sh] = ROWS[t], v = Math.max(0, Math.min(V - 1, Math.round((x / w * (flip ? -1 : 1) + .5) * (V - 1))));
+      g.setTransform(s * dpr * (flip ? -1 : 1), 0, Math.tan(lean[t]) * s * dpr * (flip ? -1 : 1), s * dpr, (w / 2 + x) * dpr, y * dpr); g.drawImage(img, v * sw, sy, sw, sh, -sw / 2, -HOOK, sw, sh) }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function draw() {
+    if (!w || !img.naturalWidth) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    const y = Y + gap * .32; bar(y, gap * .024); run(.66, y, 3.5 - pos, true); // 奥の列は小さく、反対へ流れる
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#5E6351a8'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    bar(Y, gap * .036); run(1, Y, pos + half, false);
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); img.src = 'closet.webp' } }, { rootMargin: '600px' }).observe(box);
+  addEventListener('resize', () => img.naturalWidth && size());
+  return T => { // T ミリ秒で止まる。服は走りだしで遅れ、止まると前へゆれる
+    cancelAnimationFrame(raf); const from = goal % 6, D = Math.round(T / (W < 900 ? 210 : 130)), t0 = performance.now(); let last = t0, v0 = 0; goal = from + D;
+    (function step() { const t = performance.now(), dt = Math.min(.034, (t - last) / 1000 || .001), u = (t - t0) / T, at = from + D * roll(u), v = u < 1 ? (at - (pos = u ? pos : from)) / dt : 0, a = (v - v0) / dt;
+      pos = at; v0 = v; last = t;
+      lean.forEach((_, k) => { const f = 7.4 + k * .35; push[k] += (-f * f * lean[k] - f * .42 * push[k] - Math.max(-60, Math.min(60, a)) * .42) * dt; lean[k] += push[k] * dt });
+      if (u > 1 && t - t0 > T + 2600) { lean.fill(0); push.fill(0) } else raf = requestAnimationFrame(step);
+      draw() })();
+  };
+})();
 function spin(random) {
   const free = slots.map(d => !d.classList.contains('fix')); if (!free.includes(true)) return;
   const pools = POOL.map(p => ITEMS.filter(p[1])), old = now, likes = new Map(viewed.map(k => [k, 1])); closet.forEach(k => likes.set(k, 3));
   now = pick(random, old, free, likes);
   const bs = $$('.spin'), b = bs[+random]; bs.forEach(x => { x.disabled = true }); fuda.classList.add('turn');
   if (!still) fuda.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(1440deg)' }], { duration: 1100 + free.lastIndexOf(true) * 380, easing: 'cubic-bezier(.3,.1,.3,1)' });
+  if (closetRail) closetRail(1100 + free.lastIndexOf(true) * 380);
   b.style.setProperty('--turn', (b.turn = (b.turn || 0) + 540));
   Promise.all(slots.map((d, n) => { if (!free[n]) return; const reel = $('.reel', d);
     if (still) { reel.innerHTML = cell(now[n]); return show(n) }

@@ -129,10 +129,13 @@ h2 .ja{display:block;margin-top:16px;font:400 clamp(27px,7.200vw,46px)/1.450 var
 .spin{font-size:21px;letter-spacing:.04em}.spin:active{scale:.96}
 .ran{background:var(--sand);color:var(--ink);box-shadow:inset 0 0 0 8px #1a1a1a1a,0 10px 24px -8px #0008}.ran::before{border-color:var(--ink)}
 /* 下げ札：なぜこの組み合わせか */
-.why{display:grid;justify-items:center;padding:6px var(--pad) 30px;perspective:900px}
-.fuda{position:relative;width:min(100%,430px);min-height:196px;margin-top:44px;padding:40px 22px 16px;color:var(--ink);text-align:center;isolation:isolate;transform-origin:50% -44px}
+.why{--hang:44px;position:relative;isolation:isolate;display:grid;justify-items:center;padding:6px var(--pad) 30px;perspective:900px}
+.fuda{position:relative;width:min(100%,430px);min-height:218px;align-content:center;margin-top:var(--hang);padding:40px 22px 16px;color:var(--ink);text-align:center;isolation:isolate;transform-origin:50% calc(var(--hang)*-1)}
 .fuda::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--paper);clip-path:polygon(26px 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%,0 26px)}
-.fuda::before{content:"";position:absolute;left:50%;top:-44px;width:20px;height:76px;margin-left:-10px;background:linear-gradient(var(--sand),var(--sand)) 50% 0/2px 65px no-repeat,radial-gradient(circle,var(--olive) 6px,var(--terra) 6.500px 9px,#0000 9.500px) 50% 100%/20px 20px no-repeat}
+.fuda::before{content:"";position:absolute;left:50%;top:calc(var(--hang)*-1);width:20px;height:calc(var(--hang) + 32px);margin-left:-10px;background:linear-gradient(var(--sand),var(--sand)) 50% 0/2px calc(var(--hang) + 21px) no-repeat,radial-gradient(circle,var(--olive) 6px,var(--terra) 6.500px 9px,#0000 9.500px) 50% 100%/20px 20px no-repeat}
+/* 回るクローゼット：下げ札と同じ棒に、服がかかって流れる */
+.rail{position:absolute;z-index:-1;top:0;left:0;width:100%;pointer-events:none;-webkit-mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)}
+@media(max-width:899px){.why.hung{--hang:132px}.fuda{min-height:242px}}
 .fuda>*{transition:opacity .25s}.fuda.turn>*{opacity:0;transition:none}
 .sw{display:flex;justify-content:center;gap:7px}.sw i{width:25px;height:25px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}
 .pair{margin-top:8px;font:400 clamp(22px,6.200vw,28px)/1.400 var(--mincho);letter-spacing:.05em}
